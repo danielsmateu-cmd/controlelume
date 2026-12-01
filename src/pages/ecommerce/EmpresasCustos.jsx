@@ -603,10 +603,12 @@ const EmpresasCustos = ({ readOnly, printMonth, forceTab }) => {
             setIsLoading(true);
             setErrorMsg(null);
             try {
-                const [allCosts, dbSales, fts] = await Promise.all([
+                const [allCosts, dbSales, fts, allExpenses, lumeOverrides] = await Promise.all([
                     api.getMonthlyCosts(),
                     api.getMonthlySales(),
-                    api.getFts()
+                    api.getFts(),
+                    api.getExpenses().catch(() => []),
+                    api.getSettings('lume_expense_overrides').catch(() => ({}))
                 ]);
 
                 if (cancelled) return;
@@ -637,7 +639,40 @@ const EmpresasCustos = ({ readOnly, printMonth, forceTab }) => {
 
                 // Vendas e custos
                 setVendasData(dbSales);
-                setData(migrateData(allCosts?.[currentMonth]));
+                let resolvedData = migrateData(allCosts?.[currentMonth]);
+
+                // Auto-puxar gastos fixos do mês de origem se a LUME ainda estiver zerada (R$ 0,00)
+                const empLume = resolvedData.empresas?.[0];
+                const lumeTotalAtual = (empLume?.expenses || []).reduce((sum, item) => sum + p(item.value), 0);
+                if (empLume && lumeTotalAtual === 0 && Array.isArray(allExpenses) && allExpenses.length > 0) {
+                    const source = getSourceExpensesMonth(currentMonth);
+                    const fixedExpenses = allExpenses.filter(e =>
+                        (e.type === 'fixos' || e.type === 'fixos_extra') &&
+                        e.month === source.month &&
+                        e.year === source.year
+                    );
+                    const selectedForLume = fixedExpenses.filter(e => {
+                        if (lumeOverrides && lumeOverrides[e.id] !== undefined) {
+                            return Boolean(lumeOverrides[e.id]);
+                        }
+                        return isDefaultLumeCategory(e.category || e.description || '');
+                    });
+                    if (selectedForLume.length > 0) {
+                        const updatedExpenses = buildLumeExpensesFromFixed(selectedForLume, empLume.expenses || []);
+                        const newTotal = updatedExpenses.reduce((sum, item) => sum + p(item.value), 0);
+                        if (newTotal > 0) {
+                            resolvedData = {
+                                ...resolvedData,
+                                empresas: resolvedData.empresas.map(x =>
+                                    x.id === empLume.id ? { ...x, expenses: updatedExpenses } : x
+                                )
+                            };
+                            api.saveMonthlyCosts(currentMonth, resolvedData).catch(console.error);
+                        }
+                    }
+                }
+
+                setData(resolvedData);
             } catch (err) {
                 if (!cancelled) {
                     console.error('Erro ao carregar custos:', err);
