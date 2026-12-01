@@ -43,9 +43,9 @@ const buildDefaultBudgetMessage = (cData, items, total) => {
     const cardInstallment = (total || 0) / 6;
 
     return `Olá, *${clientName}*!
-Segue o orçamento da *LUME Acrílicos & Design*:
+Segue a proposta comercial da *LUME Acrílicos & Design*:
 
-*Itens do Orçamento:*
+*Itens da Proposta Comercial:*
 ${itemsSummary}
 ${installationVal > 0 ? `🛠️ *Instalação:* R$ ${installationVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n` : ''}
 *Valor Total:* R$ ${(total || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -521,7 +521,7 @@ const SendBudgetWhatsAppModal = ({
                                         className="rounded text-emerald-600 focus:ring-emerald-500"
                                     />
                                     <FileText className="w-3.5 h-3.5 text-emerald-600" />
-                                    Gerar e anexar link do PDF completo do orçamento
+                                    Gerar e anexar link do PDF completo da proposta comercial
                                 </label>
                                 <label className="flex items-center gap-2 text-xs text-gray-700 font-medium cursor-pointer select-none">
                                     <input
