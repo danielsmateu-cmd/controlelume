@@ -389,13 +389,14 @@ function Funcionarios() {
                 if (hrs > 0) {
                     totalDaysWorked++;
                     totalHoursWorked += hrs;
-                    
-                    const extras = Number(r.horas_extras) || 0;
-                    if (extras > 0) {
-                        totalExtraHours += extras;
-                        const mult = Number(r.multiplicador_extra) || 1.5;
-                        extraSalaryPaid += extras * mult * hourlyBaseRate;
-                    }
+                }
+
+                // Horas extras são lançadas separadamente e somadas ao salário normal
+                const extras = Number(r.horas_extras) || 0;
+                if (extras > 0) {
+                    totalExtraHours += extras;
+                    const mult = Number(r.multiplicador_extra) || 1.5;
+                    extraSalaryPaid += extras * mult * hourlyBaseRate;
                 }
                 
                 if (r.recebeu_vt) {
@@ -405,12 +406,12 @@ function Funcionarios() {
         });
     }
 
-    const valorHora = selectedFunc?.valor_hora || 0;
-    const totalNormalHours = Math.max(0, totalHoursWorked - totalExtraHours);
+    const valorHora = Number(selectedFunc?.valor_hora) || 0;
     const baseSalaryPaid = isFixedSalary 
         ? (Number(selectedFunc?.salario_mensal) || 0)
-        : (totalNormalHours * valorHora);
+        : (totalHoursWorked * valorHora);
     const totalSalaryPaid = baseSalaryPaid + extraSalaryPaid;
+    const totalGeralPagar = totalSalaryPaid + totalVTPaid;
 
     const filteredFts = funcionarios.filter(f => f.nome.toLowerCase().includes(searchFunc.toLowerCase()));
 
@@ -821,62 +822,76 @@ function Funcionarios() {
                                 </div>
 
                                 {/* Resumo Financeiro */}
-                                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 print:hidden">
-                                    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
-                                            <CalendarDays size={24} />
+                                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 print:hidden">
+                                    <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                                            <CalendarDays size={20} />
                                         </div>
-                                        <div>
-                                            <p className="text-sm font-medium text-gray-500">Dias Trabalhados</p>
-                                            <p className="text-2xl font-bold text-gray-800">{totalDaysWorked}</p>
-                                        </div>
-                                    </div>
-                                    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
-                                            <Clock size={24} />
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-medium text-gray-500">Horas Acumuladas</p>
-                                            <p className="text-2xl font-bold text-gray-800">{formatHours(totalHoursWorked)}</p>
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-medium text-gray-500 truncate">Dias Trabalhados</p>
+                                            <p className="text-xl font-bold text-gray-800">{totalDaysWorked}</p>
                                         </div>
                                     </div>
-                                    <div className="bg-white p-5 rounded-xl border border-blue-200 shadow-sm flex items-center gap-4 relative overflow-hidden">
-                                        <div className="absolute right-0 top-0 w-32 h-32 bg-blue-50 rounded-full -mr-16 -mt-16 z-0"></div>
-                                        <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 z-10">
-                                            <span className="font-bold text-xl">R$</span>
+                                    <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+                                            <Clock size={20} />
                                         </div>
-                                        <div className="z-10">
-                                            <div className="flex items-center gap-1.5">
-                                                <p className="text-sm font-medium text-blue-800">
-                                                    {isFixedSalary ? 'Salário Fixo Mensal' : 'Salário (Normal)'}
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-medium text-gray-500 truncate">Horas Acumuladas</p>
+                                            <p className="text-xl font-bold text-gray-800">{formatHours(totalHoursWorked)}</p>
+                                            {totalExtraHours > 0 && (
+                                                <p className="text-[10px] font-semibold text-purple-600">+{formatHours(totalExtraHours)} extras</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="bg-white p-4 rounded-xl border border-blue-200 shadow-sm flex items-center gap-3 relative overflow-hidden">
+                                        <div className="absolute right-0 top-0 w-24 h-24 bg-blue-50 rounded-full -mr-12 -mt-12 z-0"></div>
+                                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 z-10 shrink-0">
+                                            <span className="font-bold text-base">R$</span>
+                                        </div>
+                                        <div className="z-10 min-w-0">
+                                            <div className="flex items-center gap-1">
+                                                <p className="text-xs font-medium text-blue-800 truncate">
+                                                    {isFixedSalary ? 'Salário Fixo' : 'Salário (Normal)'}
                                                 </p>
                                                 {isFixedSalary && (
-                                                    <span className="px-1.5 py-0.5 text-[9px] font-bold rounded uppercase bg-indigo-100 text-indigo-700">
+                                                    <span className="px-1 py-0.5 text-[8px] font-bold rounded uppercase bg-indigo-100 text-indigo-700">
                                                         Fixo
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-2xl font-bold text-blue-700">R$ {baseSalaryPaid.toFixed(2).replace('.', ',')}</p>
+                                            <p className="text-xl font-bold text-blue-700 truncate">R$ {baseSalaryPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                         </div>
                                     </div>
-                                    <div className="bg-white p-5 rounded-xl border border-purple-200 shadow-sm flex items-center gap-4 relative overflow-hidden">
-                                        <div className="absolute right-0 top-0 w-32 h-32 bg-purple-50 rounded-full -mr-16 -mt-16 z-0"></div>
-                                        <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 z-10">
-                                            <Plus size={24} />
+                                    <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-sm flex items-center gap-3 relative overflow-hidden">
+                                        <div className="absolute right-0 top-0 w-24 h-24 bg-purple-50 rounded-full -mr-12 -mt-12 z-0"></div>
+                                        <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 z-10 shrink-0">
+                                            <Plus size={20} />
                                         </div>
-                                        <div className="z-10">
-                                            <p className="text-sm font-medium text-purple-800">Total H. Extras</p>
-                                            <p className="text-2xl font-bold text-purple-700">R$ {extraSalaryPaid.toFixed(2).replace('.', ',')}</p>
+                                        <div className="z-10 min-w-0">
+                                            <p className="text-xs font-medium text-purple-800 truncate">Total H. Extras</p>
+                                            <p className="text-xl font-bold text-purple-700 truncate">R$ {extraSalaryPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                         </div>
                                     </div>
-                                    <div className="bg-white p-5 rounded-xl border border-emerald-200 shadow-sm flex items-center gap-4 relative overflow-hidden">
-                                        <div className="absolute right-0 top-0 w-32 h-32 bg-emerald-50 rounded-full -mr-16 -mt-16 z-0"></div>
-                                        <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 z-10">
-                                            <Bus size={24} />
+                                    <div className="bg-white p-4 rounded-xl border border-emerald-200 shadow-sm flex items-center gap-3 relative overflow-hidden">
+                                        <div className="absolute right-0 top-0 w-24 h-24 bg-emerald-50 rounded-full -mr-12 -mt-12 z-0"></div>
+                                        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 z-10 shrink-0">
+                                            <Bus size={20} />
                                         </div>
-                                        <div className="z-10">
-                                            <p className="text-sm font-medium text-emerald-800">Total VT (Mês)</p>
-                                            <p className="text-2xl font-bold text-emerald-700">R$ {totalVTPaid.toFixed(2).replace('.', ',')}</p>
+                                        <div className="z-10 min-w-0">
+                                            <p className="text-xs font-medium text-emerald-800 truncate">Total VT (Mês)</p>
+                                            <p className="text-xl font-bold text-emerald-700 truncate">R$ {totalVTPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                        </div>
+                                    </div>
+                                    <div className="bg-indigo-600 p-4 rounded-xl border border-indigo-700 shadow-md flex items-center gap-3 relative overflow-hidden text-white">
+                                        <div className="absolute right-0 top-0 w-24 h-24 bg-white/10 rounded-full -mr-12 -mt-12 z-0"></div>
+                                        <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white z-10 shrink-0">
+                                            <span className="font-black text-base">R$</span>
+                                        </div>
+                                        <div className="z-10 min-w-0">
+                                            <p className="text-xs font-semibold text-indigo-100 truncate">Total Geral</p>
+                                            <p className="text-xl font-black text-white truncate">R$ {totalGeralPagar.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                            <p className="text-[10px] text-indigo-200 truncate">Salário + Extras + VT</p>
                                         </div>
                                     </div>
                                 </div>
