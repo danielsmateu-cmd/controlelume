@@ -682,7 +682,7 @@ function Funcionarios() {
                 )}
 
                 {activeTab === 'ponto' && (
-                    <div className="space-y-6 max-w-6xl mx-auto print:max-w-none print:m-0 print:space-y-0">
+                    <div className="space-y-6 w-full print:max-w-none print:m-0 print:space-y-0">
                         
                         {/* Ponto Top Controls */}
                         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 print:hidden">
@@ -860,7 +860,7 @@ function Funcionarios() {
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-xl font-bold text-blue-700 truncate">R$ {baseSalaryPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                            <p className="text-lg xl:text-xl font-bold text-blue-700 whitespace-nowrap">R$ {baseSalaryPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                         </div>
                                     </div>
                                     <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-sm flex items-center gap-3 relative overflow-hidden">
@@ -870,7 +870,7 @@ function Funcionarios() {
                                         </div>
                                         <div className="z-10 min-w-0">
                                             <p className="text-xs font-medium text-purple-800 truncate">Total H. Extras</p>
-                                            <p className="text-xl font-bold text-purple-700 truncate">R$ {extraSalaryPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                            <p className="text-lg xl:text-xl font-bold text-purple-700 whitespace-nowrap">R$ {extraSalaryPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                         </div>
                                     </div>
                                     <div className="bg-white p-4 rounded-xl border border-emerald-200 shadow-sm flex items-center gap-3 relative overflow-hidden">
@@ -880,7 +880,7 @@ function Funcionarios() {
                                         </div>
                                         <div className="z-10 min-w-0">
                                             <p className="text-xs font-medium text-emerald-800 truncate">Total VT (Mês)</p>
-                                            <p className="text-xl font-bold text-emerald-700 truncate">R$ {totalVTPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                            <p className="text-lg xl:text-xl font-bold text-emerald-700 whitespace-nowrap">R$ {totalVTPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                         </div>
                                     </div>
                                     <div className="bg-indigo-600 p-4 rounded-xl border border-indigo-700 shadow-md flex items-center gap-3 relative overflow-hidden text-white">
@@ -890,7 +890,7 @@ function Funcionarios() {
                                         </div>
                                         <div className="z-10 min-w-0">
                                             <p className="text-xs font-semibold text-indigo-100 truncate">Total Geral</p>
-                                            <p className="text-xl font-black text-white truncate">R$ {totalGeralPagar.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                            <p className="text-lg xl:text-xl font-black text-white whitespace-nowrap">R$ {totalGeralPagar.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                             <p className="text-[10px] text-indigo-200 truncate">Salário + Extras + VT</p>
                                         </div>
                                     </div>
