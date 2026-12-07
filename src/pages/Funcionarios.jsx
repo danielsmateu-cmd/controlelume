@@ -1083,9 +1083,10 @@ function Funcionarios() {
                                                 <th className="border border-gray-400 px-1 py-1 text-center w-20">Intervalo (Saída)</th>
                                                 <th className="border border-gray-400 px-1 py-1 text-center w-20">Intervalo (Retorno)</th>
                                                 <th className="border border-gray-400 px-1 py-1 text-center w-20">Saída</th>
-                                                <th className="border border-gray-400 px-1 py-1 text-center w-16">Total H.</th>
+                                                <th className="border border-gray-400 px-1 py-1 text-center w-14">Total H.</th>
+                                                <th className="border border-gray-400 px-1 py-1 text-center w-16">H. Extra</th>
                                                 <th className="border border-gray-400 px-1 py-1 text-left">Observações / Motivo</th>
-                                                <th className="border border-gray-400 px-1 py-1 w-24 text-center">Rubrica / Visto</th>
+                                                <th className="border border-gray-400 px-1 py-1 w-20 text-center">Rubrica</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -1123,6 +1124,14 @@ function Funcionarios() {
                                                         <td className="border border-gray-400 px-1 py-0.5 text-center font-bold text-[10px]">
                                                             {printConfig.blank ? '' : (reg.falta ? <span className="text-gray-500">FALTA</span> : formatHours(hrs))}
                                                         </td>
+                                                        <td className="border border-gray-400 px-1 py-0.5 text-center font-bold text-[9.5px] text-gray-800">
+                                                            {printConfig.blank ? '' : (() => {
+                                                                const ext = Number(reg.horas_extras) || 0;
+                                                                if (ext <= 0 || reg.falta) return '-';
+                                                                const pct = (Number(reg.multiplicador_extra) || 1.5) === 2 ? '100%' : '50%';
+                                                                return `${formatHours(ext)} (${pct})`;
+                                                            })()}
+                                                        </td>
                                                         <td className="border border-gray-400 px-1.5 py-0.5 text-[9px]">
                                                             {printConfig.blank 
                                                                 ? (day.isWeekend ? <span className="text-gray-400 italic">Fim de Semana / DSR</span> : '') 
@@ -1138,14 +1147,57 @@ function Funcionarios() {
                                             <tr className="bg-gray-100 font-bold text-[10px]">
                                                 <td colSpan={6} className="border border-gray-400 px-2 py-1 text-right uppercase">TOTAL HORAS DO MÊS:</td>
                                                 <td className="border border-gray-400 px-1 py-1 text-center font-bold">
-                                                    {printConfig.blank ? '_____h _____m' : formatHours(totalHoursWorked)}
+                                                    {printConfig.blank ? '___h___m' : formatHours(totalHoursWorked)}
                                                 </td>
-                                                <td colSpan={2} className="border border-gray-400 px-1 py-1 text-[9px] text-gray-500 font-normal">
-                                                    {printConfig.blank ? 'Espaço reservado para apuração final' : ''}
+                                                <td className="border border-gray-400 px-1 py-1 text-center font-bold">
+                                                    {printConfig.blank ? '___h___m' : (totalExtraHours > 0 ? formatHours(totalExtraHours) : '0h')}
+                                                </td>
+                                                <td colSpan={2} className="border border-gray-400 px-1.5 py-1 text-[9px] text-gray-700 font-semibold">
+                                                    {printConfig.blank
+                                                        ? 'Espaço reservado para apuração final'
+                                                        : `Total Geral: ${formatHours(totalHoursWorked + totalExtraHours)} (${totalDaysWorked} dias)`}
                                                 </td>
                                             </tr>
                                         </tfoot>
                                     </table>
+
+                                    {/* Resumo Financeiro e de Horas na Folha de Impressão */}
+                                    {!printConfig.blank && (
+                                        <div className="mb-2 border border-gray-400 rounded bg-gray-50 p-2 text-[10px]">
+                                            <div className="font-bold uppercase text-[9px] text-gray-600 border-b border-gray-300 pb-1 mb-1.5 flex justify-between">
+                                                <span>Resumo de Horas e Valores — Apuração Mensal</span>
+                                                {!isFixedSalary && valorHora > 0 && (
+                                                    <span>Valor/Hora Base: R$ {valorHora.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                )}
+                                            </div>
+                                            <div className="grid grid-cols-6 gap-2 text-center">
+                                                <div className="border border-gray-300 rounded bg-white px-1.5 py-1">
+                                                    <span className="block text-[8px] uppercase text-gray-500 font-bold">Horas Normais</span>
+                                                    <span className="font-bold text-gray-900 text-[11px]">{formatHours(totalHoursWorked)}</span>
+                                                </div>
+                                                <div className="border border-gray-300 rounded bg-white px-1.5 py-1">
+                                                    <span className="block text-[8px] uppercase text-gray-500 font-bold">Horas Extras</span>
+                                                    <span className="font-bold text-gray-900 text-[11px]">{totalExtraHours > 0 ? formatHours(totalExtraHours) : '0h'}</span>
+                                                </div>
+                                                <div className="border border-gray-300 rounded bg-white px-1.5 py-1">
+                                                    <span className="block text-[8px] uppercase text-gray-500 font-bold">{isFixedSalary ? 'Salário Fixo' : 'Salário Normal'}</span>
+                                                    <span className="font-bold text-gray-900 text-[11px]">R$ {baseSalaryPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div className="border border-gray-300 rounded bg-white px-1.5 py-1">
+                                                    <span className="block text-[8px] uppercase text-gray-500 font-bold">Valor H. Extras</span>
+                                                    <span className="font-bold text-gray-900 text-[11px]">R$ {extraSalaryPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div className="border border-gray-300 rounded bg-white px-1.5 py-1">
+                                                    <span className="block text-[8px] uppercase text-gray-500 font-bold">Total VT (Mês)</span>
+                                                    <span className="font-bold text-gray-900 text-[11px]">R$ {totalVTPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div className="border-2 border-gray-800 rounded bg-gray-100 px-1.5 py-1">
+                                                    <span className="block text-[8px] uppercase text-gray-700 font-extrabold">Total a Receber</span>
+                                                    <span className="font-black text-gray-900 text-[11px]">R$ {totalGeralPagar.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
 
                                     <div className="text-[9px] text-gray-600 italic mb-3 px-2">
                                         "Reconheço a exatidão das anotações constantes neste documento, as quais refletem fielmente a minha jornada de trabalho no período."
